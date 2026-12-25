@@ -81,8 +81,10 @@ namespace SuperMemoAssistant.Interop.SuperMemo.Content.Contents
 
     #region Properties & Fields - Public
 
-    public bool     Html     { get; set; }
-    public string   Text     { get; set; }
+    public bool   Html { get; set; }
+    public string Text { get; set; }
+
+    [field: NonSerialized]
     public Encoding Encoding { get; set; }
 
     #endregion

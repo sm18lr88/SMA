@@ -2,6 +2,9 @@
 namespace SuperMemoAssistant.Tests.Remoting;
 
 using PluginManager.Remoting;
+using SuperMemoAssistant.Interop.SuperMemo.Content.Contents;
+using SuperMemoAssistant.Interop.SuperMemo.Elements.Builders;
+using SuperMemoAssistant.Interop.SuperMemo.Elements.Models;
 using Xunit;
 
 public sealed class RpcTests : IDisposable
@@ -89,6 +92,36 @@ public sealed class RpcTests : IDisposable
   }
 
   [Fact]
+  public void ElementBuilderWithTextContentCrossesByValue()
+  {
+    var builder = new ElementBuilder(ElementType.Topic, new TextContent(true, "<p>你好</p>"))
+      .WithTitle("API 测试笔记")
+      .WithParent(1)
+      .WithPriority(30)
+      .WithReference(r => r.WithTitle("Local API test")
+                           .WithSource("SMA Local API")
+                           .WithDate("2026-12-25")
+                           .WithLink("https://example.org/local-api-test"));
+
+    var echoed = _proxy.EchoBuilder(builder);
+
+    Assert.NotSame(builder, echoed);
+    Assert.Equal(ElementType.Topic, echoed.Type);
+    Assert.Equal("API 测试笔记", echoed.Title);
+    Assert.Equal(1, echoed.ParentId);
+    Assert.Equal(30, echoed.Priority);
+
+    var content = Assert.IsType<TextContent>(Assert.Single(echoed.Contents));
+    Assert.True(content.Html);
+    Assert.Equal("<p>你好</p>", content.Text);
+
+    Assert.Equal("Local API test", echoed.Reference.Title);
+    Assert.Equal("SMA Local API", echoed.Reference.Source);
+    Assert.Equal("2026-12-25", echoed.Reference.Dates[0].Item1);
+    Assert.Equal("https://example.org/local-api-test", echoed.Reference.Link);
+  }
+
+  [Fact]
   public void RemoteExceptionsCarryTheOriginalTypeAndMessage()
   {
     var ex = Assert.Throws<RemoteException>(() => _proxy.Fail("boom"));
@@ -156,6 +189,8 @@ public sealed class RpcTests : IDisposable
 
     Dto Echo(Dto dto);
 
+    ElementBuilder EchoBuilder(ElementBuilder builder);
+
     void Fail(string message);
 
     void Accept(object value);
@@ -215,6 +250,8 @@ public sealed class RpcTests : IDisposable
     public string Shout(IChild child) => child.Name + "!";
 
     public Dto Echo(Dto dto) => dto;
+
+    public ElementBuilder EchoBuilder(ElementBuilder builder) => builder;
 
     public void Fail(string message) => throw new InvalidOperationException(message);
 
