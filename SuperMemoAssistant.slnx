@@ -60,6 +60,9 @@
     <Project Path="src/Plugins/SuperMemoAssistant.Plugins.Formulation/src/SuperMemoAssistant.Plugins.Formulation/SuperMemoAssistant.Plugins.Formulation.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Plugins/SuperMemoAssistant.Plugins.HideOnClose/src/SuperMemoAssistant.Plugins.HideOnClose/SuperMemoAssistant.Plugins.HideOnClose.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Plugins/SuperMemoAssistant.Plugins.ImageOcclusion/src/SuperMemoAssistant.Plugins.ImageOcclusion/SuperMemoAssistant.Plugins.ImageOcclusion.csproj">
       <Platform Project="x64" />
     </Project>

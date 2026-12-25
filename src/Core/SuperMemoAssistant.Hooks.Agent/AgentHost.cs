@@ -28,8 +28,11 @@ public static unsafe class AgentHost
       if (link.Receive() is not ConfigureAgent config)
         return 2;
 
-      var dispatcher = new MainThreadDispatcher((uint)config.MainThreadId, new NativeCaller(module, config), link);
-      Hooks.Install(module, link, dispatcher, config.WatchedFilePaths);
+      var caller           = new NativeCaller(module, config);
+      var dispatcher       = new MainThreadDispatcher((uint)config.MainThreadId, caller, link);
+      var closeInterceptor = new CloseInterceptor(caller, link, module, config.SmMainInstanceRva,
+                                                  config.ElWindInstanceRva, config.ControlHandleOffset);
+      Hooks.Install(module, link, dispatcher, closeInterceptor, config.WatchedFilePaths);
       link.Post(new AgentConfigured(true, null));
 
       new Thread(() => Serve(link, dispatcher)) { IsBackground = true, Name = "SMA agent" }.Start();
@@ -51,6 +54,8 @@ public static unsafe class AgentHost
       {
         if (message is ExecuteNative request)
           dispatcher.Enqueue(request);
+        else if (message is SetHideOnClose hideOnClose)
+          Hooks.SetHideOnClose(hideOnClose.Enabled);
         else if (message is ShutdownAgent)
           break;
       }

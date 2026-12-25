@@ -9,6 +9,7 @@ internal static unsafe class Hooks
 {
   private static AgentLink?                         _link;
   private static MainThreadDispatcher?              _dispatcher;
+  private static CloseInterceptor?                  _closeInterceptor;
   private static HashSet<string>                    _watchedPaths = new(StringComparer.OrdinalIgnoreCase);
   private static readonly ConcurrentDictionary<nint, byte> WatchedHandles = new();
   private static readonly List<(nint Replacement, nint Original)> Installed = new();
@@ -22,12 +23,13 @@ internal static unsafe class Hooks
   private static delegate* unmanaged<nint, int, int>                                 _showWindow;
   private static int _firstShowNormalSuppressed;
 
-  public static void Install(nint module, AgentLink link, MainThreadDispatcher dispatcher, IEnumerable<string> watchedPaths)
+  public static void Install(nint module, AgentLink link, MainThreadDispatcher dispatcher, CloseInterceptor closeInterceptor, IEnumerable<string> watchedPaths)
   {
-    _module       = module;
-    _link         = link;
-    _dispatcher   = dispatcher;
-    _watchedPaths = new HashSet<string>(watchedPaths, StringComparer.OrdinalIgnoreCase);
+    _module           = module;
+    _link             = link;
+    _dispatcher       = dispatcher;
+    _closeInterceptor = closeInterceptor;
+    _watchedPaths     = new HashSet<string>(watchedPaths, StringComparer.OrdinalIgnoreCase);
 
     _createFileW    = (delegate* unmanaged<char*, uint, uint, nint, uint, uint, nint, nint>)Patch("kernel32.dll", "CreateFileW", (nint)(delegate* unmanaged<char*, uint, uint, nint, uint, uint, nint, nint>)&CreateFileW);
     _setFilePointer = (delegate* unmanaged<nint, int, int*, uint, uint>)Patch("kernel32.dll", "SetFilePointer", (nint)(delegate* unmanaged<nint, int, int*, uint, uint>)&SetFilePointer);
@@ -39,6 +41,9 @@ internal static unsafe class Hooks
 
   public static void Uninstall()
   {
+    _closeInterceptor?.Dispose();
+    _closeInterceptor = null;
+
     lock (Installed)
     {
       foreach (var (replacement, original) in Installed)
@@ -46,6 +51,9 @@ internal static unsafe class Hooks
       Installed.Clear();
     }
   }
+
+  /// <summary>Applies a SetHideOnClose message from SMA. The interceptor is disabled by default.</summary>
+  public static void SetHideOnClose(bool enabled) => _closeInterceptor?.SetEnabled(enabled);
 
   private static nint Patch(string dll, string function, nint replacement)
   {
@@ -104,7 +112,24 @@ internal static unsafe class Hooks
   {
     if ((remove & Win32.PM_REMOVE) != 0)
       _dispatcher?.RunPending();
-    return _peekMessageW(msg, hwnd, min, max, remove);
+
+    var retrieved = _peekMessageW(msg, hwnd, min, max, remove);
+
+    // A retrieved close click on SuperMemo's main window becomes a tray-hide while HideOnClose is enabled.
+    if (retrieved != 0 && (remove & Win32.PM_REMOVE) != 0)
+    {
+      try
+      {
+        if (_closeInterceptor != null && _closeInterceptor.Peeked((Win32.MSG*)msg))
+          return 0;
+      }
+      catch (Exception ex)
+      {
+        _link?.Log(AgentLogLevel.Error, ex.ToString());
+      }
+    }
+
+    return retrieved;
   }
 
   /// <summary>Swallows SuperMemo's first SW_SHOWNORMAL (parity with the x86 injector), then forwards every call.</summary>

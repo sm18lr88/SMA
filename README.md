@@ -32,7 +32,7 @@ The installer includes nine plugins, and they update together with SMA.
 
 **Command palette.** Press Ctrl+Alt+Shift+P to find a command of SMA or of a plugin by name and run it. The palette also shows the hotkey of each command. It lists only the commands that can run in the window you came from. To change a hotkey, open the SMA settings (Ctrl+Alt+Shift+O) and go to the Hotkeys tab.
 
-**Optional, not in the installer:** the [Themes plugin](src/Plugins/SuperMemoAssistant.Plugins.Themes/README.md) themes the windows, cards, and status bar of SuperMemo. It is off until you turn it on. To add themes, it modifies SuperMemo's own files. It keeps a backup of the originals, and turning the plugin off restores them. Install it from "Browse plugins".
+**Optional, not in the installer:** the [Themes plugin](src/Plugins/SuperMemoAssistant.Plugins.Themes/README.md) themes the windows, cards, and status bar of SuperMemo. It is off until you turn it on. To add themes, it modifies SuperMemo's own files. It keeps a backup of the originals, and turning the plugin off restores them. The [Hide on Close plugin](src/Plugins/SuperMemoAssistant.Plugins.HideOnClose/README.md) makes SuperMemo's close button hide it to the tray instead of exiting. Install either from "Browse plugins".
 
 ## Documentation
 

@@ -27,6 +27,14 @@
     "Project": "src/Plugins/SuperMemoAssistant.Plugins.Formulation/src/SuperMemoAssistant.Plugins.Formulation/SuperMemoAssistant.Plugins.Formulation.csproj"
   },
   {
+    "PackageName": "SuperMemoAssistant.Plugins.HideOnClose",
+    "DisplayName": "Hide on Close",
+    "Description": "Hides SuperMemo to the tray instead of exiting when its close button is clicked. File > Exit and the tray Exit still exit SuperMemo.",
+    "Author": "SMA Community",
+    "Labels": [ "Official" ],
+    "Project": "src/Plugins/SuperMemoAssistant.Plugins.HideOnClose/src/SuperMemoAssistant.Plugins.HideOnClose/SuperMemoAssistant.Plugins.HideOnClose.csproj"
+  },
+  {
     "PackageName": "SuperMemoAssistant.Plugins.ImageOcclusion",
     "DisplayName": "Image Occlusion",
     "Description": "Creates image occlusion items, an alternative to the built-in SuperMemo template.",

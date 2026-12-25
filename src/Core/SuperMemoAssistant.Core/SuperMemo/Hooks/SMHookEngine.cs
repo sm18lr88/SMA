@@ -59,6 +59,10 @@ namespace SuperMemoAssistant.SuperMemo.Hooks
             symbols.ToAgentFunctions(),
             symbols.Offset(NativePointer.ElWdw_ComponentsDataPtr),
             symbols.Offset(NativePointer.Queue_SizeOffset),
+            symbols.Pointers[NativePointer.SMMain_InstancePtr],
+            symbols.Pointers[NativePointer.ElWdw_InstancePtr],
+            symbols.Offset(NativePointer.Control_HandleOffset),
+            symbols.HideSuperMemoClickRva,
             sinks.SelectMany(s => s.GetTargetFilePaths()).ToList()),
           HandshakeTimeout);
 
@@ -100,6 +104,12 @@ namespace SuperMemoAssistant.SuperMemo.Hooks
 
     /// <summary>Lets SuperMemo run once SMA and plugins have handled SM starting.</summary>
     public void SignalWakeUp() => NativeProcess.Resume(_process.ThreadHandle);
+
+    /// <summary>
+    ///   Toggles the agent's close-button interception. No-op before the agent exists; SuperMemoBase re-sends
+    ///   the ISuperMemo.HideOnClose value once the agent is up.
+    /// </summary>
+    public void SetHideOnClose(bool enabled) => _agent?.SetHideOnClose(enabled);
 
     /// <summary>
     ///   Executes <paramref name="method" /> on SuperMemo's main thread. Arguments may be integers, enums, booleans, pointers or

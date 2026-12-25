@@ -96,6 +96,22 @@ namespace SuperMemoAssistant.SuperMemo.Hooks
       }
     }
 
+    /// <summary>
+    ///   Tells the agent whether to intercept SuperMemo's close button (hide in tray instead of closing).
+    ///   Safe to call when the pipe is gone: SuperMemo then keeps running without the assistant.
+    /// </summary>
+    public void SetHideOnClose(bool enabled)
+    {
+      try
+      {
+        Send(new SetHideOnClose(enabled));
+      }
+      catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+      {
+        LogTo.Debug(ex, "Could not send SetHideOnClose to the agent");
+      }
+    }
+
     public void Dispose()
     {
       try

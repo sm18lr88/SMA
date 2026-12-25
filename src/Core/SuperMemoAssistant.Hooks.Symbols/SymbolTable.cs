@@ -26,6 +26,13 @@ public sealed class SymbolTable
   /// <summary>Globals are RVAs (<see cref="NativePointerEx.IsGlobal" />); all other entries are offsets or sizes.</summary>
   public IReadOnlyDictionary<NativePointer, long> Pointers { get; }
 
+  /// <summary>
+  ///   RVA of TSMMain.MIHideSuperMemoClick, resolved from RTTI on every build. It is newer than the pinned table, so
+  ///   it is not stored there and does not take part in <see cref="Diff" />.
+  /// </summary>
+  [JsonIgnore]
+  public long HideSuperMemoClickRva { get; set; }
+
   /// <summary>Absolute address of a unit global in a process where sm20.exe is mapped at <paramref name="moduleBase" />.</summary>
   public IntPtr GlobalAddress(NativePointer pointer, IntPtr moduleBase)
   {

@@ -73,6 +73,16 @@ internal sealed unsafe class NativeCaller(nint moduleBase, ConfigureAgent config
     }
   }
 
+  /// <summary>Runs SuperMemo's own Hide SuperMemo handler (the tray menu action) on the current thread.</summary>
+  public void HideSuperMemo(nint smMain)
+  {
+    if (config.HideSuperMemoClickRva == 0)
+      throw new InvalidOperationException("TSMMain.MIHideSuperMemoClick is not available in this SuperMemo build.");
+
+    var target = (delegate* unmanaged<nint, nint, nint, nint, nint, nint, nint>)(moduleBase + (nint)config.HideSuperMemoClickRva);
+    _ = target(smMain, 0, 0, 0, 0, 0);
+  }
+
   private long Call(NativeMethod method, params nint[] args)
   {
     if (!_functions.TryGetValue(method, out var function))

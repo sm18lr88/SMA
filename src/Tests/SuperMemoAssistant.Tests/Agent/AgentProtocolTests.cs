@@ -21,7 +21,7 @@ public class AgentProtocolTests
       1234,
       [new NativeFunction(NativeMethod.ElWdw_GoToElement, 0xEE9A70 - 0x400000, NativeReturnKind.None),
        new NativeFunction(NativeMethod.FileSpace_IsSlotOccupied, 0x1000, NativeReturnKind.Byte)],
-      0x1AB0, 0x28, [@"s:\collection\elementinfo.dat", "ünï.dat"]);
+      0x1AB0, 0x28, 0xEA96490, 0xEAEB90, 0x490, 0xEA964A0, [@"s:\collection\elementinfo.dat", "ünï.dat"]);
 
     var copy = Assert.IsType<ConfigureAgent>(RoundTrip(original));
 
@@ -29,7 +29,18 @@ public class AgentProtocolTests
     Assert.Equal(original.Functions, copy.Functions);
     Assert.Equal(original.ElWindComponentDataOffset, copy.ElWindComponentDataOffset);
     Assert.Equal(original.QueueSizeOffset, copy.QueueSizeOffset);
+    Assert.Equal(original.SmMainInstanceRva, copy.SmMainInstanceRva);
+    Assert.Equal(original.ElWindInstanceRva, copy.ElWindInstanceRva);
+    Assert.Equal(original.ControlHandleOffset, copy.ControlHandleOffset);
+    Assert.Equal(original.HideSuperMemoClickRva, copy.HideSuperMemoClickRva);
     Assert.Equal(original.WatchedFilePaths, copy.WatchedFilePaths);
+  }
+
+  [Fact]
+  public void SetHideOnClose_RoundTrips()
+  {
+    Assert.Equal(new SetHideOnClose(true), RoundTrip(new SetHideOnClose(true)));
+    Assert.Equal(new SetHideOnClose(false), RoundTrip(new SetHideOnClose(false)));
   }
 
   [Fact]

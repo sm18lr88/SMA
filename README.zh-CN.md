@@ -34,7 +34,7 @@ SMA 的“浏览插件”还可以从[插件源](docs/plugin-feed.zh-CN.md)安�
 
 **命令面板:** 按 Ctrl+Alt+Shift+P,可以按名称查找并运行 SMA 或插件的命令。面板还显示每个命令的快捷键,并且只列出能在你刚才所在窗口中运行的命令。要更改快捷键,请打开 SMA 设置(Ctrl+Alt+Shift+O)并进入 Hotkeys 选项卡。
 
-**可选,不在安装程序中:** [Themes 插件](src/Plugins/SuperMemoAssistant.Plugins.Themes/README.md)为 SuperMemo 的窗口、卡片和状态栏设置主题。你打开它之前,它不会工作。为了添加主题,它会修改 SuperMemo 自己的文件。它会备份原文件,关闭该插件即可恢复。请从“浏览插件”安装。
+**可选,不在安装程序中:** [Themes 插件](src/Plugins/SuperMemoAssistant.Plugins.Themes/README.md)为 SuperMemo 的窗口、卡片和状态栏设置主题。你打开它之前,它不会工作。为了添加主题,它会修改 SuperMemo 自己的文件。它会备份原文件,关闭该插件即可恢复。[Hide on Close 插件](src/Plugins/SuperMemoAssistant.Plugins.HideOnClose/README.md)让 SuperMemo 的关闭按钮隐藏到托盘而不是退出。两者都从“浏览插件”安装。
 
 ## 文档
 

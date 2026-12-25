@@ -45,6 +45,9 @@ public sealed class AgentEndToEndTests
       var handshake = connection.HandshakeAsync(
         _ => new ConfigureAgent(process.MainThreadId, symbols.ToAgentFunctions(),
                                 symbols.Offset(NativePointer.ElWdw_ComponentsDataPtr), symbols.Offset(NativePointer.Queue_SizeOffset),
+                                symbols.Pointers[NativePointer.SMMain_InstancePtr], symbols.Pointers[NativePointer.ElWdw_InstancePtr],
+                                symbols.Offset(NativePointer.Control_HandleOffset),
+                                symbols.HideSuperMemoClickRva,
                                 [Path.Combine(box.CollectionDir, "info", "elementinfo.dat").ToLowerInvariant()]),
         Deadline);
       Step($"pid {process.ProcessId} suspended; injecting");

@@ -14,7 +14,7 @@ namespace SuperMemoAssistant.Hooks.Agent
 
     private enum Tag : byte
     {
-      Configure = 1, Execute, Shutdown,
+      Configure = 1, Execute, Shutdown, SetHideOnClose,
       Ready = 10, Configured, Result, FileCreated, FileSeeked, FileWritten, FileClosed, Log,
     }
 
@@ -66,6 +66,10 @@ namespace SuperMemoAssistant.Hooks.Agent
           }
           w.Write(m.ElWindComponentDataOffset);
           w.Write(m.QueueSizeOffset);
+          w.Write(m.SmMainInstanceRva);
+          w.Write(m.ElWindInstanceRva);
+          w.Write(m.ControlHandleOffset);
+          w.Write(m.HideSuperMemoClickRva);
           WriteStrings(w, m.WatchedFilePaths);
           break;
 
@@ -84,6 +88,11 @@ namespace SuperMemoAssistant.Hooks.Agent
 
         case ShutdownAgent:
           w.Write((byte)Tag.Shutdown);
+          break;
+
+        case SetHideOnClose m:
+          w.Write((byte)Tag.SetHideOnClose);
+          w.Write(m.Enabled);
           break;
 
         case AgentReady m:
@@ -151,7 +160,7 @@ namespace SuperMemoAssistant.Hooks.Agent
           var functions = new NativeFunction[r.ReadInt32()];
           for (var i = 0; i < functions.Length; i++)
             functions[i] = new NativeFunction((NativeMethod)r.ReadUInt16(), r.ReadInt64(), (NativeReturnKind)r.ReadByte());
-          return new ConfigureAgent(mainThreadId, functions, r.ReadInt32(), r.ReadInt32(), ReadStrings(r));
+          return new ConfigureAgent(mainThreadId, functions, r.ReadInt32(), r.ReadInt32(), r.ReadInt64(), r.ReadInt64(), r.ReadInt32(), r.ReadInt64(), ReadStrings(r));
 
         case Tag.Execute:
           var callId = r.ReadUInt32();
@@ -162,6 +171,7 @@ namespace SuperMemoAssistant.Hooks.Agent
           return new ExecuteNative(callId, method, args);
 
         case Tag.Shutdown:    return new ShutdownAgent();
+        case Tag.SetHideOnClose: return new SetHideOnClose(r.ReadBoolean());
         case Tag.Ready:       return new AgentReady(r.ReadInt32(), r.ReadInt64());
         case Tag.Configured:  return new AgentConfigured(r.ReadBoolean(), ReadOptional(r));
         case Tag.Result:      return new NativeResult(r.ReadUInt32(), r.ReadBoolean(), r.ReadInt64(), ReadOptional(r));

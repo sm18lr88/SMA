@@ -19,6 +19,7 @@ public static class SymbolResolver
 
     var methods  = new Dictionary<NativeMethod, MethodSymbol>();
     var pointers = new Dictionary<NativePointer, long>();
+    long hideSuperMemoClickRva = 0;
 
     DelphiMethod Method(string cls, string name)
     {
@@ -75,11 +76,19 @@ public static class SymbolResolver
     Try(nameof(NativeMethod.ElWdw_Done), () => methods[NativeMethod.ElWdw_Done] = new MethodSymbol(pe.ToRva(shapes.Done()), NativeReturnKind.None));
     Try(nameof(NativeMethod.ElWdw_RestoreLearningMode),
         () => methods[NativeMethod.ElWdw_RestoreLearningMode] = new MethodSymbol(pe.ToRva(shapes.RestoreLearningMode()), NativeReturnKind.None));
+    try { hideSuperMemoClickRva = pe.ToRva(Method("TSMMain", "MIHideSuperMemoClick").CodeVa); }
+    catch (SymbolResolutionException)
+    {
+      // Optional: HideOnClose stays unavailable on a build without this handler; the rest of SMA still starts.
+    }
 
     if (errors.Count > 0)
       throw new SymbolResolutionException("Unresolved SuperMemo symbols:" + Environment.NewLine + string.Join(Environment.NewLine, errors));
 
-    return new SymbolTable(pe.BuildId, methods, pointers);
+    return new SymbolTable(pe.BuildId, methods, pointers)
+    {
+      HideSuperMemoClickRva = hideSuperMemoClickRva,
+    };
   }
 
   /// <summary>The checked-in table for a verified build, or null for builds that were never verified.</summary>

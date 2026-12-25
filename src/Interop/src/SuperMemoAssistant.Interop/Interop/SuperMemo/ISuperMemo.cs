@@ -51,6 +51,12 @@ namespace SuperMemoAssistant.Interop.SuperMemo
     /// <summary>Seems to prevent some confirmation dialogs from being displayed.</summary>
     bool IgnoreUserConfirmation { get; set; }
 
+    /// <summary>
+    ///   When true, clicking SuperMemo's close button runs SuperMemo's built-in Hide SuperMemo (put in tray)
+    ///   instead of closing it. Older SMA versions do not have this member; calling it there fails.
+    /// </summary>
+    bool HideOnClose { get; set; }
+
     /// <summary>All SuperMemo registries</summary>
     ISuperMemoRegistry Registry { get; }
 

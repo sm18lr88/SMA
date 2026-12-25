@@ -87,6 +87,7 @@ namespace SuperMemoAssistant.SuperMemo.Common
     private readonly string _binPath;
 
     private IPointer _ignoreUserConfirmationPtr;
+    private bool     _hideOnClose;
 
     protected SuperMemoRegistryCore _registry;
     protected SuperMemoUICore       _ui;
@@ -158,6 +159,16 @@ namespace SuperMemoAssistant.SuperMemo.Common
       get => _ignoreUserConfirmationPtr.Read<bool>();
       set => _ignoreUserConfirmationPtr.Write<bool>(0, value);
     }
+
+    public bool HideOnClose
+    {
+      get => _hideOnClose;
+      set
+      {
+        _hideOnClose = value;
+        Hook?.SetHideOnClose(value);
+      }
+    }
     public ISuperMemoRegistry Registry => _registry;
     public ISuperMemoUI       UI       => _ui;
 
@@ -186,6 +197,9 @@ namespace SuperMemoAssistant.SuperMemo.Common
         GetIOCallbacks(),
         symbols
       ).ConfigureAwait(false);
+
+      // The agent only exists now: (re-)send the HideOnClose value set before startup.
+      Hook.SetHideOnClose(_hideOnClose);
 
       SMProcess               =  smProcess;
       SMProcess.Native.Exited += OnSMExited;

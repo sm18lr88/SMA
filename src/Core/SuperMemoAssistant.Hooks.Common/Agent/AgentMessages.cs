@@ -20,17 +20,31 @@ namespace SuperMemoAssistant.Hooks.Agent
 
   // SMA -> agent
 
-  /// <summary>Function table and the field offsets that composite calls need. Sent once after <see cref="AgentReady" />.</summary>
+  /// <summary>
+  ///   Function table and the field offsets that composite calls need, plus where the TSMMain and TElWind instance
+  ///   globals, their window handle field, and the built-in Hide SuperMemo handler live. Sent once after
+  ///   <see cref="AgentReady" />.
+  /// </summary>
   public sealed record ConfigureAgent(
     int                           MainThreadId,
     IReadOnlyList<NativeFunction> Functions,
     int                           ElWindComponentDataOffset,
     int                           QueueSizeOffset,
+    long                          SmMainInstanceRva,
+    long                          ElWindInstanceRva,
+    int                           ControlHandleOffset,
+    long                          HideSuperMemoClickRva,
     IReadOnlyList<string>         WatchedFilePaths) : AgentMessage;
 
   public sealed record ExecuteNative(uint CallId, NativeMethod Method, IReadOnlyList<NativeArg> Args) : AgentMessage;
 
   public sealed record ShutdownAgent : AgentMessage;
+
+  /// <summary>
+  ///   Toggles the agent's close-button interception: when enabled the agent swallows close clicks on SuperMemo's main
+  ///   window and runs SuperMemo's built-in Hide SuperMemo instead. Disabled by default.
+  /// </summary>
+  public sealed record SetHideOnClose(bool Enabled) : AgentMessage;
 
   // agent -> SMA
 
