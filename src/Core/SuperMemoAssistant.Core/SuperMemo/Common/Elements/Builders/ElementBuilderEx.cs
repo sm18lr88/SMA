@@ -35,7 +35,6 @@ namespace SuperMemoAssistant.SuperMemo.Common.Elements.Builders
   using System;
   using System.Globalization;
   using System.Linq;
-  using System.Text;
   using Content.Layout;
   using Content.Layout.XamlLayouts;
   using HtmlAgilityPack;
@@ -96,9 +95,19 @@ End Element #1";
     /// <returns>The element description</returns>
     public static string ToElementString(this ElementBuilder elemBuilder)
     {
-      string collectionPath = Core.SM.Collection.Path;
-      int    parentId       = elemBuilder.ParentId ?? 1;
-      string lastRepDate1   = DateTime.Today.ToString("dd.MM.yy", CultureInfo.InvariantCulture);
+      string     collectionPath = Core.SM.Collection.Path;
+      XamlLayout layout         = LayoutManager.Instance.GetLayout(elemBuilder.Layout)
+                               ?? LayoutManager.DefaultOrGenericLayout;
+
+      return FormatElementString(elemBuilder, collectionPath, layout.Build(elemBuilder.Contents));
+    }
+
+    internal static string FormatElementString(ElementBuilder elemBuilder,
+                                               string         collectionPath,
+                                               string         layoutContents)
+    {
+      int    parentId     = elemBuilder.ParentId ?? 1;
+      string lastRepDate1 = DateTime.Today.ToString("dd.MM.yy", CultureInfo.InvariantCulture);
       string type;
 
       switch (elemBuilder.Type)
@@ -119,46 +128,18 @@ End Element #1";
       }
 
       string title = elemBuilder.GetImportTitle();
-      XamlLayout layout = LayoutManager.Instance.GetLayout(elemBuilder.Layout)
-        ?? LayoutManager.DefaultOrGenericLayout;
 
-      var ret = string.Format(CultureInfo.InvariantCulture,
-                              ElementFmt,
-                              collectionPath,
-                              parentId,
-                              elemBuilder.Priority,
-                              title,
-                              type,
-                              lastRepDate1,
-                              elemBuilder.Reference?.ToString() ?? string.Empty,
-                              layout.Build(elemBuilder.Contents),
-                              elemBuilder.Status);
-
-
-      ret = EncodeForSupermemo(ret);
-
-      return ret;
-    }
-
-    private static string EncodeForSupermemo(string elemDesc)
-    {
-      StringBuilder encodedElemDesc = new StringBuilder();
-
-      foreach (var c in elemDesc.ToCharArray())
-      {
-        if (c <= 127)
-        {
-          encodedElemDesc.Append(c);
-          continue;
-        }
-
-        var utfBytes = Encoding.UTF8.GetBytes(new[] { c });
-
-        foreach (var utfByte in utfBytes)
-          encodedElemDesc.Append(Encoding.Default.GetChars(new[] { utfByte }));
-      }
-
-      return encodedElemDesc.ToString();
+      return string.Format(CultureInfo.InvariantCulture,
+                           ElementFmt,
+                           collectionPath,
+                           parentId,
+                           elemBuilder.Priority,
+                           title,
+                           type,
+                           lastRepDate1,
+                           elemBuilder.Reference?.ToString() ?? string.Empty,
+                           layoutContents,
+                           elemBuilder.Status);
     }
 
     internal static string GetImportTitle(this ElementBuilder elemBuilder)
